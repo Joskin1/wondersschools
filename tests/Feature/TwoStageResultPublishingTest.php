@@ -293,6 +293,154 @@ describe('Stage 2: Class Teacher Workflow & Progress Widget', function () {
             ->and((float) $termResult->grand_total)->toBe(140.0);
     });
 
+    it('resets unapproved class calculation back to pending while keeping published subjects', function () {
+        $ctx = setupPublishingContext();
+
+        foreach ([$ctx['math']->id, $ctx['english']->id] as $subjId) {
+            Score::create([
+                'student_id'    => $ctx['student1']->id,
+                'classroom_id'  => $ctx['classroom']->id,
+                'subject_id'    => $subjId,
+                'score_head_id' => $ctx['exam']->id,
+                'session_id'    => $ctx['session']->id,
+                'term_id'       => $ctx['term']->id,
+                'teacher_id'    => $ctx['subjectTeacher']->id,
+                'score'         => 70,
+            ]);
+
+            app(ResultCalculationService::class)->calculateForSubject(
+                $ctx['classroom']->id,
+                $subjId,
+                $ctx['session']->id,
+                $ctx['term']->id
+            );
+        }
+
+        $this->actingAs($ctx['classTeacher']);
+
+        Livewire::test(ProcessClassResults::class)
+            ->set('session_id', $ctx['session']->id)
+            ->set('term_id', $ctx['term']->id)
+            ->set('classroom_id', $ctx['classroom']->id)
+            ->call('processClassResults')
+            ->assertSee('Scores Calculated')
+            ->assertSee('Reset to Pending')
+            ->call('resetCalculation')
+            ->assertNotified('Calculation reset to pending')
+            ->assertSee('Pending Calculation')
+            ->assertDontSee('Reset to Pending');
+
+        expect(TermResult::where('classroom_id', $ctx['classroom']->id)
+            ->where('session_id', $ctx['session']->id)
+            ->where('term_id', $ctx['term']->id)
+            ->count())->toBe(0);
+
+        expect(SubjectResult::where('classroom_id', $ctx['classroom']->id)
+            ->where('session_id', $ctx['session']->id)
+            ->where('term_id', $ctx['term']->id)
+            ->where('is_published', true)
+            ->count())->toBe(2);
+    });
+
+    it('preserves saved remarks and attendance when resetting calculation to pending', function () {
+        $ctx = setupPublishingContext();
+
+        Score::create([
+            'student_id'    => $ctx['student1']->id,
+            'classroom_id'  => $ctx['classroom']->id,
+            'subject_id'    => $ctx['math']->id,
+            'score_head_id' => $ctx['exam']->id,
+            'session_id'    => $ctx['session']->id,
+            'term_id'       => $ctx['term']->id,
+            'teacher_id'    => $ctx['subjectTeacher']->id,
+            'score'         => 80,
+        ]);
+
+        app(ResultCalculationService::class)->calculateForSubject(
+            $ctx['classroom']->id,
+            $ctx['math']->id,
+            $ctx['session']->id,
+            $ctx['term']->id
+        );
+
+        $this->actingAs($ctx['classTeacher']);
+
+        Livewire::test(ProcessClassResults::class)
+            ->set('session_id', $ctx['session']->id)
+            ->set('term_id', $ctx['term']->id)
+            ->set('classroom_id', $ctx['classroom']->id)
+            ->call('processClassResults')
+            ->set("remarks.{$ctx['student1']->id}.times_present", 95)
+            ->set("remarks.{$ctx['student1']->id}.class_teacher_comment", 'Keep working hard.')
+            ->call('saveRemarks')
+            ->call('resetCalculation')
+            ->assertNotified('Calculation reset to pending')
+            ->assertSee('Pending Calculation');
+
+        $termResult = TermResult::where('student_id', $ctx['student1']->id)
+            ->where('session_id', $ctx['session']->id)
+            ->where('term_id', $ctx['term']->id)
+            ->first();
+
+        expect($termResult)->not->toBeNull()
+            ->and($termResult->is_finalized)->toBeFalse()
+            ->and((float) $termResult->grand_total)->toBe(0.0)
+            ->and($termResult->overall_position)->toBeNull()
+            ->and($termResult->times_present)->toBe(95)
+            ->and($termResult->class_teacher_comment)->toBe('Keep working hard.');
+    });
+
+    it('blocks resetting calculation once admin has approved results', function () {
+        $ctx = setupPublishingContext();
+
+        Score::create([
+            'student_id'    => $ctx['student1']->id,
+            'classroom_id'  => $ctx['classroom']->id,
+            'subject_id'    => $ctx['math']->id,
+            'score_head_id' => $ctx['exam']->id,
+            'session_id'    => $ctx['session']->id,
+            'term_id'       => $ctx['term']->id,
+            'teacher_id'    => $ctx['subjectTeacher']->id,
+            'score'         => 78,
+        ]);
+
+        app(ResultCalculationService::class)->calculateForSubject(
+            $ctx['classroom']->id,
+            $ctx['math']->id,
+            $ctx['session']->id,
+            $ctx['term']->id
+        );
+
+        $this->actingAs($ctx['classTeacher']);
+
+        $component = Livewire::test(ProcessClassResults::class)
+            ->set('session_id', $ctx['session']->id)
+            ->set('term_id', $ctx['term']->id)
+            ->set('classroom_id', $ctx['classroom']->id)
+            ->call('processClassResults');
+
+        \App\Models\ClassTermApproval::create([
+            'classroom_id' => $ctx['classroom']->id,
+            'session_id'   => $ctx['session']->id,
+            'term_id'      => $ctx['term']->id,
+            'status'       => 'approved',
+            'approved_by'  => $ctx['admin']->id,
+            'approved_at'  => now(),
+        ]);
+
+        $component
+            ->call('resetCalculation')
+            ->assertNotified('Cannot reset approved results')
+            ->assertDontSee('Reset to Pending');
+
+        $termResult = TermResult::where('student_id', $ctx['student1']->id)
+            ->where('session_id', $ctx['session']->id)
+            ->where('term_id', $ctx['term']->id)
+            ->first();
+
+        expect($termResult->is_finalized)->toBeTrue();
+    });
+
 });
 
 // ─────────────────────────────────────────────────────────────────────────────

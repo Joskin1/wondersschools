@@ -86,6 +86,7 @@ class ClassTeacherAssignmentResource extends Resource
                     ->options(Classroom::active()->ordered()->pluck('name', 'id'))
                     ->required()
                     ->live()
+                    ->afterStateUpdated(fn (\Filament\Schemas\Components\Utilities\Set $set) => $set('class_arm_id', null))
                     ->searchable()
                     ->preload()
                     ->rules([
@@ -98,15 +99,12 @@ class ClassTeacherAssignmentResource extends Resource
                             $query = ClassTeacherAssignment::where('class_id', $value)
                                 ->where('session_id', $sessionId);
 
-                            $deptId = $get('department_id');
                             $armId  = $get('class_arm_id');
 
-                            if ($deptId) {
-                                $query->where('department_id', $deptId);
-                            } elseif ($armId) {
+                            if ($armId) {
                                 $query->where('class_arm_id', $armId);
                             } else {
-                                $query->whereNull('department_id')->whereNull('class_arm_id');
+                                $query->whereNull('class_arm_id');
                             }
 
                             $existing = $query->with('teacher')->first();
@@ -124,34 +122,25 @@ class ClassTeacherAssignmentResource extends Resource
                             $className = Classroom::find($value)?->name ?? 'This class';
                             $teacherName = $existing->teacher?->name ?? 'another teacher';
 
-                            $divisionInfo = $deptId ? ' (Department)' : ($armId ? ' (Arm)' : '');
+                            $divisionInfo = $armId ? ' (Arm)' : '';
                             $fail("{$className}{$divisionInfo} already has a class teacher ({$teacherName}) for the selected session.");
                         },
                     ]),
-
-                Select::make('department_id')
-                    ->label('Department')
-                    ->options(\App\Models\Department::active()->pluck('name', 'id'))
-                    ->visible(fn (\Filament\Schemas\Components\Utilities\Get $get) => (bool) Classroom::find($get('class_id'))?->has_departments)
-                    ->required(fn (\Filament\Schemas\Components\Utilities\Get $get) => (bool) Classroom::find($get('class_id'))?->has_departments)
-                    ->searchable()
-                    ->preload()
-                    ->helperText('Assign homeroom class teacher for this senior department (e.g. SS 2 Science)'),
 
                 Select::make('class_arm_id')
                     ->label('Class Arm')
                     ->options(fn (\Filament\Schemas\Components\Utilities\Get $get) => \App\Models\ClassArm::where('classroom_id', $get('class_id'))->active()->pluck('name', 'id'))
                     ->visible(function (\Filament\Schemas\Components\Utilities\Get $get) {
                         $classroom = Classroom::find($get('class_id'));
-                        return $classroom && !$classroom->has_departments && $classroom->hasArms();
+                        return $classroom && $classroom->hasArms();
                     })
                     ->required(function (\Filament\Schemas\Components\Utilities\Get $get) {
                         $classroom = Classroom::find($get('class_id'));
-                        return $classroom && !$classroom->has_departments && $classroom->hasArms();
+                        return $classroom && $classroom->hasArms();
                     })
                     ->searchable()
                     ->preload()
-                    ->helperText('Assign homeroom class teacher for this arm (e.g. JSS 1 Gold)'),
+                    ->helperText('Assign homeroom class teacher for this arm (e.g. JSS 1 Gold, SS 2 Science A)'),
 
                 Select::make('session_id')
                     ->label('Academic Session')

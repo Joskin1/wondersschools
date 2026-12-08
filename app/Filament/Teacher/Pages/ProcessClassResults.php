@@ -21,6 +21,8 @@ use App\Services\ResultCalculationService;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Livewire\WithFileUploads;
 
 class ProcessClassResults extends Page
@@ -577,6 +579,115 @@ class ProcessClassResults extends Page
                 ->danger()
                 ->send();
         }
+    }
+
+    /**
+     * Revert an unapproved class calculation back to Pending Calculation.
+     * Preserves entered subject scores as well as any saved remarks, attendance, or traits.
+     */
+    public function resetCalculation(): void
+    {
+        if (! $this->session_id || ! $this->term_id || ! $this->classroom_id) {
+            Notification::make()->title('Please select session, term, and classroom.')->warning()->send();
+            return;
+        }
+
+        if (! $this->classrooms->contains('id', (int) $this->classroom_id)) {
+            Notification::make()->title('Unauthorized action for this classroom.')->danger()->send();
+            return;
+        }
+
+        $isApproved = ClassTermApproval::where('classroom_id', $this->classroom_id)
+            ->where('session_id', $this->session_id)
+            ->where('term_id', $this->term_id)
+            ->where('status', 'approved')
+            ->exists();
+
+        if ($isApproved) {
+            $this->loadClassData();
+            unset($this->isClassFinalized, $this->studentsList, $this->subjectStatusList);
+
+            Notification::make()
+                ->title('Cannot reset approved results')
+                ->body('Results have already been approved and released. Revert approval first before resetting calculation.')
+                ->warning()
+                ->send();
+            return;
+        }
+
+        $hasFinalized = TermResult::where('classroom_id', $this->classroom_id)
+            ->where('session_id', $this->session_id)
+            ->where('term_id', $this->term_id)
+            ->where('is_finalized', true)
+            ->exists();
+
+        if (! $hasFinalized) {
+            Notification::make()
+                ->title('Calculation is already pending')
+                ->info()
+                ->send();
+            return;
+        }
+
+        $hasAffective = Schema::hasColumn('term_results', 'affective_domain');
+        $hasPsychomotor = Schema::hasColumn('term_results', 'psychomotor_skills');
+        $resultCalc = app(ResultCalculationService::class);
+
+        DB::transaction(function () use ($hasAffective, $hasPsychomotor, $resultCalc): void {
+            $termResults = TermResult::where('classroom_id', $this->classroom_id)
+                ->where('session_id', $this->session_id)
+                ->where('term_id', $this->term_id)
+                ->get();
+
+            foreach ($termResults as $termResult) {
+                $autoPrincipalComment = $termResult->average !== null
+                    ? ($resultCalc->resolveGrade((float) $termResult->average)['principal_comment'] ?? null)
+                    : null;
+
+                $hasCustomPrincipalComment = filled($termResult->principal_comment)
+                    && $termResult->principal_comment !== $autoPrincipalComment;
+
+                $hasManualData = $termResult->times_present !== null
+                    || filled($termResult->class_teacher_comment)
+                    || $hasCustomPrincipalComment
+                    || ($hasAffective && ! empty($termResult->affective_domain))
+                    || ($hasPsychomotor && ! empty($termResult->psychomotor_skills));
+
+                if ($hasManualData) {
+                    $updateData = [
+                        'subjects_count' => 0,
+                        'grand_total' => 0,
+                        'average' => 0,
+                        'grade' => '',
+                        'remark' => '',
+                        'overall_position' => null,
+                        'arm_position' => null,
+                        'department_position' => null,
+                        'class_population' => null,
+                        'arm_population' => null,
+                        'department_population' => null,
+                        'is_finalized' => false,
+                    ];
+
+                    if (! $hasCustomPrincipalComment) {
+                        $updateData['principal_comment'] = null;
+                    }
+
+                    $termResult->update($updateData);
+                } else {
+                    $termResult->delete();
+                }
+            }
+        });
+
+        $this->loadClassData();
+        unset($this->isClassFinalized, $this->studentsList, $this->subjectStatusList);
+
+        Notification::make()
+            ->title('Calculation reset to pending')
+            ->body('Overall totals and positions have been cleared. Subject scores, remarks, and attendance remain intact.')
+            ->success()
+            ->send();
     }
 
     public function saveRemarks(): void

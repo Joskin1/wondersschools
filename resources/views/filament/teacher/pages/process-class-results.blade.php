@@ -238,6 +238,24 @@
                     @if($isApproved)
                         <span style="font-size: 10px; color: #94a3b8; margin-top: 5px; font-weight: 600;">Revert approval to recalculate.</span>
                     @endif
+                    @if($isFinalized && ! $isApproved)
+                        <button type="button"
+                                wire:click="resetCalculation"
+                                wire:confirm="Reset Calculation Status back to Pending? Entered subject scores, remarks, and attendance will be preserved."
+                                wire:loading.attr="disabled"
+                                wire:target="resetCalculation"
+                                style="width: 100%; margin-top: 0.5rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem; padding: 0.5rem 1rem; border-radius: 0.625rem; background: transparent; color: #d97706; border: 1px solid rgba(217, 119, 6, 0.35); font-size: 0.75rem; font-weight: 800; cursor: pointer; transition: background 0.15s;"
+                                onmouseover="this.style.background='rgba(245, 158, 11, 0.1)'"
+                                onmouseout="this.style.background='transparent'">
+                            <svg wire:loading.remove wire:target="resetCalculation" style="width: 15px; height: 15px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
+                            <svg wire:loading wire:target="resetCalculation" class="animate-spin" style="width: 15px; height: 15px;" fill="none" viewBox="0 0 24 24">
+                                <circle style="opacity: 0.25;" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path style="opacity: 0.75;" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                            </svg>
+                            <span wire:loading.remove wire:target="resetCalculation">Reset to Pending</span>
+                            <span wire:loading wire:target="resetCalculation">Resetting...</span>
+                        </button>
+                    @endif
                 </div>
             </div>
 
