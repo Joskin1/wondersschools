@@ -73,29 +73,43 @@ class ClassResultPublishingWidget extends StatsOverviewWidget
         $stats = [];
 
         foreach ($assignedClassroomIds as $classId) {
-            $classroom = Classroom::with('subjects')->find($classId);
+            $classroom = Classroom::find($classId);
             if (! $classroom) {
                 continue;
             }
 
-            $classroomSubjectIds = $classroom->subjects->pluck('id')->toArray();
-            $assignedSubjectIds = TeacherSubjectAssignment::where('classroom_id', $classId)
-                ->where('session_id', $activeSession->id)
-                ->where('term_id', $activeTerm->id)
-                ->pluck('subject_id')
-                ->toArray();
-            $resultSubjectIds = SubjectResult::where('classroom_id', $classId)
-                ->where('session_id', $activeSession->id)
-                ->where('term_id', $activeTerm->id)
-                ->pluck('subject_id')
+            $classroomSubjectIds = $classroom->subjects()
+                ->where('is_active', true)
+                ->pluck('subjects.id')
                 ->toArray();
 
-            $totalSubjects = count(array_unique(array_merge($classroomSubjectIds, $assignedSubjectIds, $resultSubjectIds)));
+            if (! empty($classroomSubjectIds)) {
+                $validSubjectIds = $classroomSubjectIds;
+            } else {
+                $assignedSubjectIds = TeacherSubjectAssignment::where('classroom_id', $classId)
+                    ->where('session_id', $activeSession->id)
+                    ->where('term_id', $activeTerm->id)
+                    ->pluck('subject_id')
+                    ->unique()
+                    ->toArray();
+
+                $validSubjectIds = ! empty($assignedSubjectIds)
+                    ? $assignedSubjectIds
+                    : SubjectResult::where('classroom_id', $classId)
+                        ->where('session_id', $activeSession->id)
+                        ->where('term_id', $activeTerm->id)
+                        ->pluck('subject_id')
+                        ->unique()
+                        ->toArray();
+            }
+
+            $totalSubjects = count($validSubjectIds);
 
             $publishedSubjectsCount = SubjectResult::where('classroom_id', $classId)
                 ->where('session_id', $activeSession->id)
                 ->where('term_id', $activeTerm->id)
                 ->where('is_published', true)
+                ->whereIn('subject_id', $validSubjectIds)
                 ->distinct('subject_id')
                 ->count('subject_id');
 

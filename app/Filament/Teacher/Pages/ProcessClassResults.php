@@ -281,30 +281,44 @@ class ProcessClassResults extends Page
             return [];
         }
 
-        $classroom = Classroom::with('subjects')->find($this->classroom_id);
+        $classroom = Classroom::find($this->classroom_id);
         if (! $classroom) {
             return [];
         }
 
-        $classroomSubjectIds = $classroom->subjects->pluck('id')->toArray();
-        $assignedSubjectIds = TeacherSubjectAssignment::where('classroom_id', $this->classroom_id)
-            ->where('session_id', $this->session_id)
-            ->where('term_id', $this->term_id)
-            ->pluck('subject_id')
-            ->toArray();
-        $resultSubjectIds = SubjectResult::where('classroom_id', $this->classroom_id)
-            ->where('session_id', $this->session_id)
-            ->where('term_id', $this->term_id)
-            ->pluck('subject_id')
+        $classroomSubjectIds = $classroom->subjects()
+            ->where('is_active', true)
+            ->pluck('subjects.id')
             ->toArray();
 
-        $allSubjectIds = array_unique(array_merge($classroomSubjectIds, $assignedSubjectIds, $resultSubjectIds));
-        $subjects = Subject::whereIn('id', $allSubjectIds)->active()->orderBy('name')->get();
+        if (! empty($classroomSubjectIds)) {
+            $validSubjectIds = $classroomSubjectIds;
+        } else {
+            $assignedSubjectIds = TeacherSubjectAssignment::where('classroom_id', $this->classroom_id)
+                ->where('session_id', $this->session_id)
+                ->where('term_id', $this->term_id)
+                ->pluck('subject_id')
+                ->unique()
+                ->toArray();
+
+            $validSubjectIds = ! empty($assignedSubjectIds)
+                ? $assignedSubjectIds
+                : SubjectResult::where('classroom_id', $this->classroom_id)
+                    ->where('session_id', $this->session_id)
+                    ->where('term_id', $this->term_id)
+                    ->pluck('subject_id')
+                    ->unique()
+                    ->toArray();
+        }
+
+        $subjects = Subject::whereIn('id', $validSubjectIds)->active()->orderBy('name')->get();
+        $activeSubjectIds = $subjects->pluck('id')->toArray();
 
         $publishedSubjectIds = SubjectResult::where('classroom_id', $this->classroom_id)
             ->where('session_id', $this->session_id)
             ->where('term_id', $this->term_id)
             ->where('is_published', true)
+            ->whereIn('subject_id', $activeSubjectIds)
             ->distinct()
             ->pluck('subject_id')
             ->toArray();
