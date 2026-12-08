@@ -151,18 +151,37 @@ class Settings extends Page
         ];
     }
 
+    public static function defaultPrincipalCommentForRemark(string $remark): string
+    {
+        $lower = strtolower($remark);
+
+        if (str_contains($lower, 'excellent') || str_contains($lower, 'outstanding')) {
+            return 'An excellent and outstanding performance. Keep it up!';
+        }
+
+        if (str_contains($lower, 'good') || str_contains($lower, 'credit')) {
+            return 'A good effort, maintain this standard and aim higher.';
+        }
+
+        if (str_contains($lower, 'pass') || str_contains($lower, 'fair')) {
+            return 'A fair performance. More commitment and focus are required next term.';
+        }
+
+        return 'A poor result. Needs urgent academic support, seriousness, and dedication.';
+    }
+
     public static function getDefaultWaecGradeScale(): array
     {
         return [
-            ['grade' => 'A1', 'min' => 75, 'max' => 100, 'remark' => 'Excellent'],
-            ['grade' => 'B2', 'min' => 70, 'max' => 74,  'remark' => 'Very Good'],
-            ['grade' => 'B3', 'min' => 65, 'max' => 69,  'remark' => 'Good'],
-            ['grade' => 'C4', 'min' => 60, 'max' => 64,  'remark' => 'Credit'],
-            ['grade' => 'C5', 'min' => 55, 'max' => 59,  'remark' => 'Credit'],
-            ['grade' => 'C6', 'min' => 50, 'max' => 54,  'remark' => 'Credit'],
-            ['grade' => 'D7', 'min' => 45, 'max' => 49,  'remark' => 'Pass'],
-            ['grade' => 'E8', 'min' => 40, 'max' => 44,  'remark' => 'Pass'],
-            ['grade' => 'F9', 'min' => 0,  'max' => 39,  'remark' => 'Fail'],
+            ['grade' => 'A1', 'min' => 75, 'max' => 100, 'remark' => 'Excellent', 'principal_comment' => self::defaultPrincipalCommentForRemark('Excellent')],
+            ['grade' => 'B2', 'min' => 70, 'max' => 74,  'remark' => 'Very Good', 'principal_comment' => self::defaultPrincipalCommentForRemark('Very Good')],
+            ['grade' => 'B3', 'min' => 65, 'max' => 69,  'remark' => 'Good',      'principal_comment' => self::defaultPrincipalCommentForRemark('Good')],
+            ['grade' => 'C4', 'min' => 60, 'max' => 64,  'remark' => 'Credit',    'principal_comment' => self::defaultPrincipalCommentForRemark('Credit')],
+            ['grade' => 'C5', 'min' => 55, 'max' => 59,  'remark' => 'Credit',    'principal_comment' => self::defaultPrincipalCommentForRemark('Credit')],
+            ['grade' => 'C6', 'min' => 50, 'max' => 54,  'remark' => 'Credit',    'principal_comment' => self::defaultPrincipalCommentForRemark('Credit')],
+            ['grade' => 'D7', 'min' => 45, 'max' => 49,  'remark' => 'Pass',      'principal_comment' => self::defaultPrincipalCommentForRemark('Pass')],
+            ['grade' => 'E8', 'min' => 40, 'max' => 44,  'remark' => 'Pass',      'principal_comment' => self::defaultPrincipalCommentForRemark('Pass')],
+            ['grade' => 'F9', 'min' => 0,  'max' => 39,  'remark' => 'Fail',      'principal_comment' => self::defaultPrincipalCommentForRemark('Fail')],
         ];
     }
 
@@ -208,6 +227,9 @@ class Settings extends Page
                 if (empty($band['remark'])) {
                     $matched = collect($defaultScale)->first(fn ($d) => $d['grade'] === ($band['grade'] ?? ''));
                     $band['remark'] = $matched['remark'] ?? 'Good';
+                }
+                if (empty($band['principal_comment'])) {
+                    $band['principal_comment'] = self::defaultPrincipalCommentForRemark((string) ($band['remark'] ?? ''));
                 }
             }
             unset($band);
@@ -495,7 +517,7 @@ class Settings extends Page
                                         ]),
 
                                         Section::make('Custom Grade & Remark Scale')
-                                            ->description('Pre-filled with the standard WAEC 9-point grading scale (A1 to F9) and remarks. You can edit score cutoffs, change remarks, or add/remove bands to match your school policy.')
+                                            ->description('Pre-filled with the standard WAEC 9-point grading scale (A1 to F9), remarks, and automated principal comments. You can edit score cutoffs, change remarks/principal comments, or add/remove bands to match your school policy.')
                                             ->schema([
                                                 Repeater::make('custom_grade_scale')
                                                     ->label('Grading & Remark Scale')
@@ -505,6 +527,10 @@ class Settings extends Page
                                                         TextInput::make('min')->numeric()->required()->label('Min Score'),
                                                         TextInput::make('max')->numeric()->required()->label('Max Score'),
                                                         TextInput::make('remark')->required()->label('Teacher Remark (e.g. Credit, Excellent)'),
+                                                        TextInput::make('principal_comment')
+                                                            ->label('Principal Automated Comment')
+                                                            ->placeholder('Auto-generated principal comment for this grade band')
+                                                            ->columnSpanFull(),
                                                     ])
                                                     ->columns(4)
                                                     ->rules([
