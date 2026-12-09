@@ -69,7 +69,22 @@ class TeacherSubjectAssignmentResource extends Resource
 
                 Select::make('subject_id')
                     ->label('Subject')
-                    ->options(Subject::orderBy('name')->pluck('name', 'id'))
+                    ->options(function (callable $get) {
+                        $classroomIds = array_filter((array) ($get('classroom_ids') ?: ($get('classroom_id') ? [$get('classroom_id')] : [])));
+                        if (! empty($classroomIds)) {
+                            $assignedIds = \Illuminate\Support\Facades\DB::table('classroom_subject')
+                                ->whereIn('classroom_id', $classroomIds)
+                                ->pluck('subject_id')
+                                ->unique()
+                                ->toArray();
+
+                            if (! empty($assignedIds)) {
+                                return Subject::whereIn('id', $assignedIds)->active()->orderBy('name')->pluck('name', 'id');
+                            }
+                        }
+
+                        return Subject::active()->orderBy('name')->pluck('name', 'id');
+                    })
                     ->required()
                     ->searchable()
                     ->preload()
@@ -91,6 +106,7 @@ class TeacherSubjectAssignmentResource extends Resource
                         return $classrooms->pluck('name', 'id');
                     })
                     ->multiple()
+                    ->live()
                     ->required()
                     ->searchable()
                     ->preload()
@@ -99,6 +115,7 @@ class TeacherSubjectAssignmentResource extends Resource
 
                 Select::make('classroom_id')
                     ->label('Class')
+                    ->live()
                     ->options(function () {
                         $classrooms = Classroom::active()->ordered()->with('classGroup')->get();
                         $hasGroups = $classrooms->contains(fn ($c) => $c->class_group_id !== null);
