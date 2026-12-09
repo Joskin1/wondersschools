@@ -172,6 +172,7 @@ class ClassroomResource extends Resource
     public static function getRelations(): array
     {
         return [
+            RelationManagers\SubjectsRelationManager::class,
             RelationManagers\ArmsRelationManager::class,
         ];
     }
