@@ -154,7 +154,7 @@
         $bioItems[] = [
             'label' => 'Student Name',
             'value' => strtoupper($student['name'] ?? '-'),
-            'val_style' => 'font-size:10px;',
+            'val_style' => 'font-size:11.5px;',
         ];
     }
 
@@ -278,7 +278,7 @@
                 <th>
                     {{ $sh['name'] }}
                     @if ($showScoreHeadMax && isset($sh['max_score']) && is_numeric($sh['max_score']))
-                        <div style="font-size: 7.5px; opacity: 0.9; font-weight: normal; margin-top: 1px;">({{ (int)$sh['max_score'] }})</div>
+                        <div style="font-size: 9px; opacity: 0.9; font-weight: normal; margin-top: 1px;">({{ (int)$sh['max_score'] }})</div>
                     @endif
                 </th>
             @endforeach
@@ -286,26 +286,26 @@
                 <th>
                     3rd Raw
                     @if ($showScoreHeadMax && !empty($subjectMaxTotal))
-                        <div style="font-size: 7.5px; opacity: 0.9; font-weight: normal; margin-top: 1px;">({{ (int)$subjectMaxTotal }})</div>
+                        <div style="font-size: 9px; opacity: 0.9; font-weight: normal; margin-top: 1px;">({{ (int)$subjectMaxTotal }})</div>
                     @endif
                 </th>
                 <th>
                     1st Term
                     @if ($showScoreHeadMax)
-                        <div style="font-size: 7.5px; opacity: 0.9; font-weight: normal; margin-top: 1px;">(100)</div>
+                        <div style="font-size: 9px; opacity: 0.9; font-weight: normal; margin-top: 1px;">(100)</div>
                     @endif
                 </th>
                 <th>
                     2nd Term
                     @if ($showScoreHeadMax)
-                        <div style="font-size: 7.5px; opacity: 0.9; font-weight: normal; margin-top: 1px;">(100)</div>
+                        <div style="font-size: 9px; opacity: 0.9; font-weight: normal; margin-top: 1px;">(100)</div>
                     @endif
                 </th>
                 @if ($showTotal)
                     <th>
                         Cum. Avg
                         @if ($showScoreHeadMax)
-                            <div style="font-size: 7.5px; opacity: 0.9; font-weight: normal; margin-top: 1px;">(100)</div>
+                            <div style="font-size: 9px; opacity: 0.9; font-weight: normal; margin-top: 1px;">(100)</div>
                         @endif
                     </th>
                 @endif
@@ -314,7 +314,7 @@
                     <th>
                         Total
                         @if ($showScoreHeadMax && !empty($subjectMaxTotal))
-                            <div style="font-size: 7.5px; opacity: 0.9; font-weight: normal; margin-top: 1px;">({{ (int)$subjectMaxTotal }})</div>
+                            <div style="font-size: 9px; opacity: 0.9; font-weight: normal; margin-top: 1px;">({{ (int)$subjectMaxTotal }})</div>
                         @endif
                     </th>
                 @endif
