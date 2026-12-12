@@ -179,7 +179,9 @@
             'value' => strtoupper($student['arm']),
             'badge' => 'badge-dept',
         ];
-    } elseif (!empty($student['department']) && $is('rc_show_department')) {
+    }
+
+    if (!empty($student['department']) && $is('rc_show_department')) {
         $bioItems[] = [
             'label' => 'Department',
             'value' => strtoupper($student['department']),
