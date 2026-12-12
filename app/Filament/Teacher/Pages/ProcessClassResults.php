@@ -741,7 +741,7 @@ class ProcessClassResults extends Page
             $termResult->class_teacher_comment = $comment;
             if ($this->canApprove && $principalComment !== null) {
                 $termResult->principal_comment = $principalComment;
-            } elseif (! $termResult->principal_comment && $termResult->average !== null) {
+            } elseif (! $termResult->principal_comment && $termResult->is_finalized && $termResult->average !== null) {
                 $grading = app(ResultCalculationService::class)->resolveGrade((float) $termResult->average);
                 $termResult->principal_comment = $grading['principal_comment'] ?? null;
             }
