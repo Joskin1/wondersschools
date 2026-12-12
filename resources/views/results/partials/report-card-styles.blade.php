@@ -1,6 +1,6 @@
 @php
     $brandColor = $brandColor ?? ($settings['primary_color'] ?? config('app.tenant_primary_color', '#1e3a8a'));
-    $marginCss  = $marginCss ?? '12mm 14mm 12mm 14mm';
+    $marginCss  = $marginCss ?? '6mm 8mm 6mm 8mm';
 @endphp
 <style>
     /* ── Reset & Document Base ─────────────────────────────────────────── */
@@ -15,7 +15,7 @@
     }
     body {
         font-family: 'DejaVu Sans', Helvetica, Arial, sans-serif;
-        font-size: 11px;
+        font-size: 12px;
         color: #1e293b;
         line-height: 1.15;
         background: #ffffff;
@@ -74,7 +74,7 @@
         background: #f8fafc;
     }
     .school-name {
-        font-size: 19px;
+        font-size: 21px;
         font-weight: 900;
         color: {{ $brandColor }};
         text-transform: uppercase;
@@ -82,18 +82,18 @@
         margin-bottom: 1px;
     }
     .school-address {
-        font-size: 10px;
+        font-size: 11px;
         color: #475569;
         font-weight: 600;
         margin-bottom: 0.5px;
     }
     .school-contacts {
-        font-size: 9.5px;
+        font-size: 10.5px;
         color: #64748b;
         margin-bottom: 1px;
     }
     .school-motto {
-        font-size: 10px;
+        font-size: 11px;
         font-style: italic;
         font-weight: 700;
         color: {{ $brandColor }};
@@ -103,7 +103,7 @@
         display: inline-block;
         background: {{ $brandColor }};
         color: #ffffff;
-        font-size: 11px;
+        font-size: 12px;
         font-weight: 800;
         text-transform: uppercase;
         letter-spacing: 0.8px;
@@ -118,7 +118,7 @@
         border-bottom: 1.5px solid {{ $brandColor }};
         text-align: center;
         padding: 1.5px 0;
-        font-size: 10.5px;
+        font-size: 11.5px;
         font-weight: 800;
         color: {{ $brandColor }};
         letter-spacing: 0.5px;
@@ -135,7 +135,7 @@
     .info-table td {
         padding: 1.5px 4px;
         border: 1px solid #cbd5e1;
-        font-size: 10.5px;
+        font-size: 11.5px;
         vertical-align: middle;
     }
     .info-table .lbl {
@@ -144,14 +144,14 @@
         background: #f8fafc;
         width: 18%;
         text-transform: uppercase;
-        font-size: 9.5px;
+        font-size: 10.5px;
         letter-spacing: 0.3px;
     }
     .info-table .val {
         font-weight: 700;
         color: #0f172a;
         width: 32%;
-        font-size: 10.5px;
+        font-size: 11.5px;
     }
     .badge-dept {
         display: inline-block;
@@ -160,7 +160,7 @@
         padding: 0.5px 4px;
         border-radius: 3px;
         font-weight: 800;
-        font-size: 10px;
+        font-size: 11px;
     }
     .badge-adm {
         display: inline-block;
@@ -169,12 +169,12 @@
         padding: 0.5px 4px;
         border-radius: 3px;
         font-weight: 800;
-        font-size: 10px;
+        font-size: 11px;
     }
 
     /* ── Section Header ────────────────────────────────────────────────── */
     .section-header {
-        font-size: 10px;
+        font-size: 11px;
         font-weight: 800;
         color: {{ $brandColor }};
         text-transform: uppercase;
@@ -193,28 +193,28 @@
     .results-table th {
         background: {{ $brandColor }};
         color: #ffffff;
-        font-size: 9.5px;
+        font-size: 10.5px;
         font-weight: 800;
         text-transform: uppercase;
         letter-spacing: 0.3px;
-        padding: 2px 2px;
+        padding: 1.8px 2px;
         text-align: center;
         border: 1px solid {{ $brandColor }};
         vertical-align: middle;
     }
     .results-table th.th-left { text-align: left; padding-left: 5px; }
     .results-table td {
-        padding: 1.2px 2px;
+        padding: 1px 2px;
         border: 1px solid #cbd5e1;
         text-align: center;
-        font-size: 10.5px;
+        font-size: 11.5px;
     }
     .results-table td.td-left {
         text-align: left;
         padding-left: 5px;
         font-weight: 700;
         color: #0f172a;
-        font-size: 10.5px;
+        font-size: 11.5px;
     }
     .results-table tr:nth-child(even) td {
         background: #f8fafc;
@@ -222,17 +222,17 @@
     .score-total {
         font-weight: 800;
         color: #0f172a;
-        font-size: 10.5px;
+        font-size: 11.5px;
     }
-    .grade-a { color: #047857; font-weight: 900; font-size: 10.5px; }
-    .grade-b { color: #1d4ed8; font-weight: 900; font-size: 10.5px; }
-    .grade-c { color: #b45309; font-weight: 900; font-size: 10.5px; }
-    .grade-d, .grade-e { color: #c2410c; font-weight: 900; font-size: 10.5px; }
-    .grade-f { color: #b91c1c; font-weight: 900; font-size: 10.5px; }
+    .grade-a { color: #047857; font-weight: 900; font-size: 11.5px; }
+    .grade-b { color: #1d4ed8; font-weight: 900; font-size: 11.5px; }
+    .grade-c { color: #b45309; font-weight: 900; font-size: 11.5px; }
+    .grade-d, .grade-e { color: #c2410c; font-weight: 900; font-size: 11.5px; }
+    .grade-f { color: #b91c1c; font-weight: 900; font-size: 11.5px; }
     .remark-cell {
         text-align: left !important;
         padding-left: 5px !important;
-        font-size: 9.5px !important;
+        font-size: 10.5px !important;
         color: #475569;
     }
 
@@ -245,21 +245,21 @@
     .summary-grid-table td {
         padding: 1.5px 4px;
         border: 1px solid #cbd5e1;
-        font-size: 10.5px;
+        font-size: 11px;
     }
     .summary-grid-table .s-lbl {
         font-weight: 800;
         color: #475569;
         background: #f8fafc;
         width: 25%;
-        font-size: 9.5px;
+        font-size: 10.5px;
         text-transform: uppercase;
     }
     .summary-grid-table .s-val {
         font-weight: 800;
         color: {{ $brandColor }};
         width: 25%;
-        font-size: 11px;
+        font-size: 12px;
     }
 
     /* ── Affective & Psychomotor Traits ────────────────────────────────── */
@@ -278,7 +278,7 @@
     .trait-table th {
         background: #e2e8f0;
         color: #334155;
-        font-size: 9.5px;
+        font-size: 10px;
         font-weight: 800;
         text-transform: uppercase;
         padding: 1px 3px;
@@ -289,9 +289,9 @@
     .trait-table td {
         padding: 1px 3px;
         border: 1px solid #cbd5e1;
-        font-size: 10px;
+        font-size: 10.5px;
     }
-    .trait-table td.td-ctr { text-align: center; font-weight: 800; color: #0f172a; font-size: 10px; }
+    .trait-table td.td-ctr { text-align: center; font-weight: 800; color: #0f172a; font-size: 10.5px; }
     .trait-table tr:nth-child(even) td { background: #f8fafc; }
 
     /* ── Remarks & Resumption ──────────────────────────────────────────── */
@@ -304,7 +304,7 @@
         page-break-inside: avoid;
     }
     .remark-title {
-        font-size: 9.5px;
+        font-size: 10px;
         font-weight: 800;
         color: {{ $brandColor }};
         text-transform: uppercase;
@@ -312,7 +312,7 @@
         margin-bottom: 0.5px;
     }
     .remark-text {
-        font-size: 10.5px;
+        font-size: 11.5px;
         font-style: italic;
         color: #1e293b;
         min-height: 8px;
@@ -325,7 +325,7 @@
         border-radius: 4px;
         padding: 1.5px;
         text-align: center;
-        font-size: 10px;
+        font-size: 10.5px;
         font-weight: 800;
         color: {{ $brandColor }};
         margin-bottom: 2.5px;
@@ -348,7 +348,7 @@
     .sig-line {
         border-top: 1px solid #64748b;
         padding-top: 1px;
-        font-size: 9.5px;
+        font-size: 10px;
         font-weight: 700;
         color: #475569;
         text-transform: uppercase;
