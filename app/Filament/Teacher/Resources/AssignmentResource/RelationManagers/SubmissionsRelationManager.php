@@ -5,7 +5,7 @@ namespace App\Filament\Teacher\Resources\AssignmentResource\RelationManagers;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables\Table;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Actions\ViewAction;
+use Filament\Actions\ViewAction;
 use Filament\Schemas\Schema;
 use Filament\Schemas\Components\TextEntry;
 use Filament\Schemas\Components\Section;

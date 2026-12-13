@@ -55,7 +55,9 @@ class ListUsers extends ListRecords
                         ->whereNotNull('deleted_at')
                         ->where(function (Builder $query) use ($search): void {
                             $query
-                                ->where('name', 'like', "%{$search}%")
+                                ->where('surname', 'like', "%{$search}%")
+                                ->orWhere('first_name', 'like', "%{$search}%")
+                                ->orWhere('other_name', 'like', "%{$search}%")
                                 ->orWhere('email', 'like', "%{$search}%");
                         });
                 });
