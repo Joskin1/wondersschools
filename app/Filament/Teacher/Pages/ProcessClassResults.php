@@ -704,6 +704,96 @@ class ProcessClassResults extends Page
             ->send();
     }
 
+    public function updatedRemarks(mixed $value, string $key): void
+    {
+        if (! $this->session_id || ! $this->term_id || ! $this->classroom_id) {
+            return;
+        }
+
+        $parts = explode('.', $key, 2);
+        if (count($parts) !== 2 || ! is_numeric($parts[0])) {
+            return;
+        }
+
+        $studentId = (int) $parts[0];
+        $field = $parts[1];
+
+        if (! in_array($field, ['times_present', 'class_teacher_comment', 'principal_comment'], true)) {
+            return;
+        }
+
+        if ($field === 'principal_comment' && ! $this->canApprove) {
+            return;
+        }
+
+        $termResult = TermResult::firstOrNew([
+            'student_id' => $studentId,
+            'session_id' => $this->session_id,
+            'term_id'    => $this->term_id,
+        ]);
+
+        if (! $termResult->exists) {
+            $termResult->classroom_id = $this->classroom_id;
+            $termResult->is_finalized = false;
+        }
+
+        if ($field === 'times_present') {
+            $termResult->times_present = ($value !== null && $value !== '' && is_numeric($value)) ? (int) $value : null;
+        } else {
+            $trimmed = is_string($value) ? trim($value) : '';
+            $termResult->{$field} = $trimmed !== '' ? $trimmed : null;
+        }
+
+        $termResult->save();
+    }
+
+    public function updatedTraits(mixed $value, string $key): void
+    {
+        if (! $this->session_id || ! $this->term_id || ! $this->classroom_id) {
+            return;
+        }
+
+        $parts = explode('.', $key, 3);
+        if (count($parts) !== 3 || ! is_numeric($parts[0])) {
+            return;
+        }
+
+        $studentId = (int) $parts[0];
+        $domain = $parts[1];
+        $traitKey = $parts[2];
+
+        if (! in_array($domain, ['affective', 'psychomotor'], true)) {
+            return;
+        }
+
+        $column = $domain === 'affective' ? 'affective_domain' : 'psychomotor_skills';
+
+        $termResult = TermResult::firstOrNew([
+            'student_id' => $studentId,
+            'session_id' => $this->session_id,
+            'term_id'    => $this->term_id,
+        ]);
+
+        if (! $termResult->exists) {
+            $termResult->classroom_id = $this->classroom_id;
+            $termResult->is_finalized = false;
+        }
+
+        $current = is_array($termResult->{$column}) ? $termResult->{$column} : [];
+
+        if ($value !== null && $value !== '' && is_numeric($value)) {
+            $intVal = (int) $value;
+            if ($intVal >= 1 && $intVal <= 5) {
+                $current[$traitKey] = $intVal;
+            }
+        } else {
+            unset($current[$traitKey]);
+        }
+
+        $termResult->{$column} = ! empty($current) ? $current : null;
+        $termResult->save();
+    }
+
     public function saveRemarks(): void
     {
         if (! $this->session_id || ! $this->term_id || ! $this->classroom_id) {

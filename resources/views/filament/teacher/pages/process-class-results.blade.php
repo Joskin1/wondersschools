@@ -628,16 +628,16 @@
                                     </td>
                                     {{-- Times Present --}}
                                     <td style="padding: 0.5rem 0.85rem;">
-                                        <input type="number" wire:model.defer="remarks.{{ $st['student_id'] }}.times_present" placeholder="Days" min="0" class="ss-input" style="padding: 0.375rem 0.5rem; font-size: 0.8rem; text-align: center; width: 100%; min-width: 60px;" />
+                                        <input type="number" wire:model.blur="remarks.{{ $st['student_id'] }}.times_present" placeholder="Days" min="0" class="ss-input" style="padding: 0.375rem 0.5rem; font-size: 0.8rem; text-align: center; width: 100%; min-width: 60px;" />
                                     </td>
                                     {{-- Class Teacher's Comment --}}
                                     <td style="padding: 0.5rem 0.85rem;">
-                                        <input type="text" wire:model.defer="remarks.{{ $st['student_id'] }}.class_teacher_comment" placeholder="Enter remark (e.g. An attentive and hardworking student)" class="ss-input" style="padding: 0.375rem 0.5rem; font-size: 0.8rem; width: 100%;" />
+                                        <input type="text" wire:model.blur="remarks.{{ $st['student_id'] }}.class_teacher_comment" placeholder="Enter remark (e.g. An attentive and hardworking student)" class="ss-input" style="padding: 0.375rem 0.5rem; font-size: 0.8rem; width: 100%;" />
                                     </td>
                                     {{-- Head Teacher's Comment --}}
                                     <td style="padding: 0.5rem 0.85rem;">
                                         @if($this->canApprove)
-                                            <input type="text" wire:model.defer="remarks.{{ $st['student_id'] }}.principal_comment" placeholder="{{ $principalTitle }} remark (auto-assigned by grade, editable)" class="ss-input" style="padding: 0.375rem 0.5rem; font-size: 0.8rem; width: 100%;" />
+                                            <input type="text" wire:model.blur="remarks.{{ $st['student_id'] }}.principal_comment" placeholder="{{ $principalTitle }} remark (auto-assigned by grade, editable)" class="ss-input" style="padding: 0.375rem 0.5rem; font-size: 0.8rem; width: 100%;" />
                                         @else
                                             <span style="font-size: 0.8rem; color: #475569; font-style: italic;">
                                                 {{ $st['principal_comment'] ?? 'Auto-assigned by grade' }}
@@ -785,14 +785,14 @@
                                     {{-- Affective --}}
                                     @foreach($affTraits as $k => $label)
                                         <td style="padding: 0.35rem 0.25rem; text-align: center; background: rgba(239,246,255,0.25); {{ $loop->last ? 'border-right: 2px solid #93c5fd;' : '' }}">
-                                            <input type="number" min="1" max="5" step="1" wire:model.defer="traits.{{ $sid }}.affective.{{ $k }}" placeholder="—" class="ss-input" style="padding: 0.25rem 0.15rem; font-size: 0.8rem; text-align: center; width: 100%; min-width: 38px; font-weight: 800;" />
+                                            <input type="number" min="1" max="5" step="1" wire:model.blur="traits.{{ $sid }}.affective.{{ $k }}" placeholder="—" class="ss-input" style="padding: 0.25rem 0.15rem; font-size: 0.8rem; text-align: center; width: 100%; min-width: 38px; font-weight: 800;" />
                                         </td>
                                     @endforeach
 
                                     {{-- Psychomotor --}}
                                     @foreach($psySkills as $k => $label)
                                         <td style="padding: 0.35rem 0.25rem; text-align: center; background: rgba(236,253,245,0.25);">
-                                            <input type="number" min="1" max="5" step="1" wire:model.defer="traits.{{ $sid }}.psychomotor.{{ $k }}" placeholder="—" class="ss-input" style="padding: 0.25rem 0.15rem; font-size: 0.8rem; text-align: center; width: 100%; min-width: 38px; font-weight: 800;" />
+                                            <input type="number" min="1" max="5" step="1" wire:model.blur="traits.{{ $sid }}.psychomotor.{{ $k }}" placeholder="—" class="ss-input" style="padding: 0.25rem 0.15rem; font-size: 0.8rem; text-align: center; width: 100%; min-width: 38px; font-weight: 800;" />
                                         </td>
                                     @endforeach
                                 </tr>
