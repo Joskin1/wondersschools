@@ -1163,23 +1163,60 @@ class ProcessClassResults extends Page
                 return;
             }
 
-            $hasMissingMidterm = \App\Models\MidtermSubjectResult::where('classroom_id', $this->classroom_id)
+            $missingMidtermRows = \App\Models\MidtermSubjectResult::with(['student.user', 'subject', 'classroom'])
+                ->where('classroom_id', $this->classroom_id)
                 ->where('session_id', $this->session_id)
                 ->where('term_id', $this->term_id)
                 ->where('status', 'missing')
-                ->exists();
+                ->get();
 
-            $hasMissingMidtermSubject = \App\Models\SubjectResult::where('classroom_id', $this->classroom_id)
+            $missingSubjectResultRows = \App\Models\SubjectResult::with(['student.user', 'subject', 'classroom'])
+                ->where('classroom_id', $this->classroom_id)
                 ->where('session_id', $this->session_id)
                 ->where('term_id', $this->term_id)
                 ->where('has_missing_midterm', true)
-                ->exists();
+                ->get();
 
-            if ($hasMissingMidterm || $hasMissingMidtermSubject) {
+            if ($missingMidtermRows->isNotEmpty() || $missingSubjectResultRows->isNotEmpty()) {
+                $grouped = [];
+                $classroomName = $missingMidtermRows->first()?->classroom?->name
+                    ?? $missingSubjectResultRows->first()?->classroom?->name
+                    ?? \App\Models\Classroom::find($this->classroom_id)?->name
+                    ?? 'Selected Class';
+
+                foreach ($missingMidtermRows->concat($missingSubjectResultRows) as $row) {
+                    $subjectName = $row->subject?->name ?? "Subject #{$row->subject_id}";
+                    $studentName = $row->student?->full_name ?? "Student #{$row->student_id}";
+                    $grouped[$subjectName][$row->student_id] = $studentName;
+                }
+
+                $lines = ["Missing mid-term scores in {$classroomName}:"];
+                $subjectLimit = 5;
+                $shownSubjects = 0;
+
+                foreach ($grouped as $subjectName => $studentsMap) {
+                    if ($shownSubjects >= $subjectLimit) {
+                        $remainingSubjects = count($grouped) - $subjectLimit;
+                        $lines[] = "...and {$remainingSubjects} more subject(s).";
+                        break;
+                    }
+
+                    $studentNames = array_values($studentsMap);
+                    $studentLimit = 4;
+                    $preview = implode(', ', array_slice($studentNames, 0, $studentLimit));
+                    if (count($studentNames) > $studentLimit) {
+                        $preview .= ' (+' . (count($studentNames) - $studentLimit) . ' more)';
+                    }
+
+                    $lines[] = "• {$subjectName}: {$preview}";
+                    $shownSubjects++;
+                }
+
                 Notification::make()
                     ->title('Cannot Approve Final Results')
-                    ->body('One or more students have incomplete or missing mid-term scores. Mid-term scores must be complete before final release.')
+                    ->body(implode("\n", $lines))
                     ->danger()
+                    ->persistent()
                     ->send();
                 return;
             }
