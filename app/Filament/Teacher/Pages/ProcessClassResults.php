@@ -693,9 +693,9 @@ class ProcessClassResults extends Page
             ->send();
     }
 
-    public function updatedRemarks(mixed $value, string $key): void
+    public function updatedRemarks(mixed $value, ?string $key = null): void
     {
-        if (! $this->session_id || ! $this->term_id || ! $this->classroom_id) {
+        if (! $this->session_id || ! $this->term_id || ! $this->classroom_id || $key === null) {
             return;
         }
 
@@ -736,9 +736,9 @@ class ProcessClassResults extends Page
         $termResult->save();
     }
 
-    public function updatedTraits(mixed $value, string $key): void
+    public function updatedTraits(mixed $value, ?string $key = null): void
     {
-        if (! $this->session_id || ! $this->term_id || ! $this->classroom_id) {
+        if (! $this->session_id || ! $this->term_id || ! $this->classroom_id || $key === null) {
             return;
         }
 
