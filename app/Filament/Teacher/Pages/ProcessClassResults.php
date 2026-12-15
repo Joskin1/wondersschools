@@ -654,16 +654,8 @@ class ProcessClassResults extends Page
                 ->get();
 
             foreach ($termResults as $termResult) {
-                $autoPrincipalComment = $termResult->average !== null
-                    ? ($resultCalc->resolveGrade((float) $termResult->average)['principal_comment'] ?? null)
-                    : null;
-
-                $hasCustomPrincipalComment = filled($termResult->principal_comment)
-                    && $termResult->principal_comment !== $autoPrincipalComment;
-
                 $hasManualData = $termResult->times_present !== null
                     || filled($termResult->class_teacher_comment)
-                    || $hasCustomPrincipalComment
                     || ($hasAffective && ! empty($termResult->affective_domain))
                     || ($hasPsychomotor && ! empty($termResult->psychomotor_skills));
 
@@ -674,6 +666,7 @@ class ProcessClassResults extends Page
                         'average' => 0,
                         'grade' => '',
                         'remark' => '',
+                        'principal_comment' => null,
                         'overall_position' => null,
                         'arm_position' => null,
                         'department_position' => null,
@@ -682,10 +675,6 @@ class ProcessClassResults extends Page
                         'department_population' => null,
                         'is_finalized' => false,
                     ];
-
-                    if (! $hasCustomPrincipalComment) {
-                        $updateData['principal_comment'] = null;
-                    }
 
                     $termResult->update($updateData);
                 } else {

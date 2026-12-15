@@ -495,7 +495,15 @@ class ResultCalculationService
                 ->where('term_id', $termId)
                 ->first();
 
-            $principalComment = ($existing && ! empty($existing->principal_comment))
+            $previousAutoComment = $existing
+                ? ($this->resolveGrade((float) ($existing->average ?? 0))['principal_comment'] ?? '')
+                : null;
+
+            $hasCustomOverride = $existing
+                && ! empty($existing->principal_comment)
+                && $existing->principal_comment !== $previousAutoComment;
+
+            $principalComment = $hasCustomOverride
                 ? $existing->principal_comment
                 : ($grading['principal_comment'] ?? '');
 
