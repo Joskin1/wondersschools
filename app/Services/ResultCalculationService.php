@@ -484,6 +484,7 @@ class ResultCalculationService
                     ? (float) $midtermCalc->bcRound(bcdiv((string) $grandTotal, (string) $subjectsCount, 6), $decimalPlaces, $roundingRule)
                     : 0;
                 $grading = $midtermCalc->resolveGradeAndRemark($average);
+                $grading['principal_comment'] = $this->resolveGrade($average)['principal_comment'] ?? '';
             } else {
                 $grandTotal    = round((float) $row->grand_total, 2);
                 $average       = $subjectsCount > 0 ? round($grandTotal / $subjectsCount, 2) : 0;
@@ -846,6 +847,7 @@ class ResultCalculationService
 
                 try {
                     $grading = $midtermCalc->resolveGradeAndRemark($average);
+                $grading['principal_comment'] = $this->resolveGrade($average)['principal_comment'] ?? '';
                 } catch (\OutOfBoundsException $e) {
                     Log::error("Grade band missing: {$e->getMessage()}");
                     SubjectResult::updateOrCreate(
