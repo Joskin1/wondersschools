@@ -77,6 +77,13 @@ class ProcessClassResults extends Page
     // ── Admin Final Approval state ───────────────────────────────────────────
     public ?int $times_school_opened = null;
     public ?string $next_term_begins = null;
+    public bool $showMissingMidtermModal = false;
+
+    /** @var array<string, array<int, array{name: string, reason: string}>> */
+    public array $missingMidtermDetails = [];
+
+    public string $missingMidtermClassName = '';
+
     public string $approvalStatus = 'pending';
     public ?string $approvedAt = null;
     public ?string $approvedByName = null;
@@ -1175,14 +1182,54 @@ class ProcessClassResults extends Page
                     ?? \App\Models\Classroom::find($this->classroom_id)?->name
                     ?? 'Selected Class';
 
+                $studentSubjectPairs = [];
                 foreach ($missingMidtermRows->concat($missingSubjectResultRows) as $row) {
                     $subjectName = $row->subject?->name ?? "Subject #{$row->subject_id}";
                     $studentName = $row->student?->full_name ?? "Student #{$row->student_id}";
-                    $grouped[$subjectName][$row->student_id] = $studentName;
+                    $studentSubjectPairs[$subjectName][$row->student_id] = [
+                        'name'       => $studentName,
+                        'subject_id' => $row->subject_id,
+                        'student_id' => $row->student_id,
+                    ];
                 }
 
+                $details = [];
+                foreach ($studentSubjectPairs as $subjectName => $studentsMap) {
+                    foreach ($studentsMap as $sid => $info) {
+                        $mid = \App\Models\MidtermSubjectResult::where('student_id', $sid)
+                            ->where('classroom_id', $this->classroom_id)
+                            ->where('session_id', $this->session_id)
+                            ->where('term_id', $this->term_id)
+                            ->where('subject_id', $info['subject_id'])
+                            ->first();
+                        $exam = \App\Models\SubjectResult::where('student_id', $sid)
+                            ->where('classroom_id', $this->classroom_id)
+                            ->where('session_id', $this->session_id)
+                            ->where('term_id', $this->term_id)
+                            ->where('subject_id', $info['subject_id'])
+                            ->first();
+
+                        $reasons = [];
+                        if (! $mid || $mid->status === 'missing') {
+                            $reasons[] = 'no mid-term score';
+                        }
+                        if (! $exam || $exam->total === null || (float) $exam->total == 0.0) {
+                            $reasons[] = 'no exam score';
+                        }
+
+                        $details[$subjectName][] = [
+                            'name'   => $info['name'],
+                            'reason' => implode(', ', $reasons) ?: 'missing mid-term',
+                        ];
+                        $grouped[$subjectName][$sid] = $info['name'];
+                    }
+                }
+
+                $this->missingMidtermClassName = $classroomName;
+                $this->missingMidtermDetails = $details;
+
                 $lines = ["Missing mid-term scores in {$classroomName}:"];
-                $subjectLimit = 5;
+                $subjectLimit = 4;
                 $shownSubjects = 0;
 
                 foreach ($grouped as $subjectName => $studentsMap) {
@@ -1193,7 +1240,7 @@ class ProcessClassResults extends Page
                     }
 
                     $studentNames = array_values($studentsMap);
-                    $studentLimit = 4;
+                    $studentLimit = 3;
                     $preview = implode(', ', array_slice($studentNames, 0, $studentLimit));
                     if (count($studentNames) > $studentLimit) {
                         $preview .= ' (+' . (count($studentNames) - $studentLimit) . ' more)';
@@ -1208,6 +1255,13 @@ class ProcessClassResults extends Page
                     ->body(implode("\n", $lines))
                     ->danger()
                     ->persistent()
+                    ->actions([
+                        \Filament\Actions\Action::make('view_missing_midterm')
+                            ->label('View Missing Details')
+                            ->button()
+                            ->color('danger')
+                            ->dispatch('open-missing-midterm-modal'),
+                    ])
                     ->send();
                 return;
             }

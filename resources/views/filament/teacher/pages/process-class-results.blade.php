@@ -896,5 +896,75 @@
                 <p style="color: #94a3b8; font-weight: 700;">Please select an Academic Session, Term, and Classroom to review subject status, manage remarks, and approve results.</p>
             </div>
         @endif
+
+        {{-- Missing Mid-Term Details Modal --}}
+        <div
+            x-data="{ copied: false }"
+            x-on:open-missing-midterm-modal.window="$wire.set('showMissingMidtermModal', true)"
+        >
+            @if($showMissingMidtermModal && !empty($missingMidtermDetails))
+                <div style="position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; background: rgba(15, 23, 42, 0.65); padding: 1rem;">
+                    <div style="background: #ffffff; color: #0f172a; border-radius: 1rem; max-width: 680px; width: 100%; max-height: 85vh; display: flex; flex-direction: column; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); overflow: hidden;" class="dark:bg-slate-900 dark:text-slate-100">
+                        <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid rgba(148,163,184,0.2); display: flex; align-items: center; justify-content: space-between;">
+                            <div>
+                                <h3 style="font-size: 1.1rem; font-weight: 800; color: #dc2626; margin: 0;">
+                                    Missing Mid-Term Scores — {{ $missingMidtermClassName }}
+                                </h3>
+                                <p style="font-size: 0.8rem; color: #64748b; margin-top: 0.25rem;">
+                                    Enter mid-term scores (or mark Absent) for these students, lock mid-term, then recalculate.
+                                </p>
+                            </div>
+                            <button type="button" wire:click="$set('showMissingMidtermModal', false)" style="background: none; border: none; font-size: 1.25rem; cursor: pointer; color: #64748b; padding: 0.25rem 0.5rem;">✕</button>
+                        </div>
+
+                        <div style="padding: 1.25rem 1.5rem; overflow-y: auto; flex: 1;">
+                            @foreach($missingMidtermDetails as $subjectName => $items)
+                                <div style="margin-bottom: 1.25rem;">
+                                    <div style="font-size: 0.85rem; font-weight: 800; color: #1e293b; margin-bottom: 0.5rem;" class="dark:text-slate-200">
+                                        {{ $subjectName }} ({{ count($items) }})
+                                    </div>
+                                    <ol style="margin: 0; padding-left: 1.25rem; font-size: 0.85rem; line-height: 1.6;">
+                                        @foreach($items as $item)
+                                            <li>
+                                                <span style="font-weight: 700;">{{ $item['name'] }}</span>
+                                                <span style="color: #dc2626; font-size: 0.8rem;">({{ $item['reason'] }})</span>
+                                            </li>
+                                        @endforeach
+                                    </ol>
+                                </div>
+                            @endforeach
+                        </div>
+
+                        <div style="padding: 1rem 1.5rem; border-top: 1px solid rgba(148,163,184,0.2); display: flex; justify-content: flex-end; gap: 0.75rem;">
+                            @php
+                                $waLines = ["*{$missingMidtermClassName} - MISSING MID-TERM SCORES*"];
+                                foreach ($missingMidtermDetails as $sName => $items) {
+                                    $waLines[] = "\n*{$sName} (" . count($items) . "):*";
+                                    foreach ($items as $idx => $item) {
+                                        $waLines[] = ($idx + 1) . ". {$item['name']} ({$item['reason']})";
+                                    }
+                                }
+                                $waText = implode("\n", $waLines);
+                            @endphp
+                            <button
+                                type="button"
+                                x-on:click="navigator.clipboard.writeText(@js($waText)); copied = true; setTimeout(() => copied = false, 2000);"
+                                style="padding: 0.5rem 1rem; border-radius: 0.5rem; background: #16a34a; color: white; font-size: 0.8rem; font-weight: 700; border: none; cursor: pointer;"
+                            >
+                                <span x-show="!copied">Copy for WhatsApp</span>
+                                <span x-show="copied">Copied!</span>
+                            </button>
+                            <button
+                                type="button"
+                                wire:click="$set('showMissingMidtermModal', false)"
+                                style="padding: 0.5rem 1rem; border-radius: 0.5rem; background: #e2e8f0; color: #1e293b; font-size: 0.8rem; font-weight: 700; border: none; cursor: pointer;"
+                            >
+                                Close
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            @endif
+        </div>
     </div>
 </x-filament-panels::page>
