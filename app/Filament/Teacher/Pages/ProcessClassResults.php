@@ -1173,6 +1173,7 @@ class ProcessClassResults extends Page
                 ->where('session_id', $this->session_id)
                 ->where('term_id', $this->term_id)
                 ->where('has_missing_midterm', true)
+                ->where('total', '>', 0)
                 ->get();
 
             if ($missingMidtermRows->isNotEmpty() || $missingSubjectResultRows->isNotEmpty()) {
