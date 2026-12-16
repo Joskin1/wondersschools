@@ -197,6 +197,27 @@ class ResultCalculationService
     }
 
     /**
+     * Check whether a principal comment matches any auto-generated grade-band comment
+     * (so stale auto comments from prior averages are refreshed on recalculation,
+     * while genuine manual overrides by an admin are preserved).
+     */
+    private function isAutoPrincipalComment(string $comment): bool
+    {
+        $autoComments = [
+            'An excellent and outstanding performance. Keep it up!',
+            'A good effort, maintain this standard and aim higher.',
+            'A fair performance. More commitment and focus are required next term.',
+            'A poor result. Needs urgent academic support, seriousness, and dedication.',
+        ];
+
+        foreach ([0, 40, 45, 50, 55, 60, 65, 70, 75, 80, 90, 100] as $sampleScore) {
+            $autoComments[] = $this->resolveGrade((float) $sampleScore)['principal_comment'] ?? '';
+        }
+
+        return in_array(trim($comment), array_filter(array_unique($autoComments)), true);
+    }
+
+    /**
      * Standard competition ranking (1, 2, 2, 4).
      *
      * @param  Collection  $items     Collection of associative arrays or objects
@@ -496,13 +517,9 @@ class ResultCalculationService
                 ->where('term_id', $termId)
                 ->first();
 
-            $previousAutoComment = $existing
-                ? ($this->resolveGrade((float) ($existing->average ?? 0))['principal_comment'] ?? '')
-                : null;
-
             $hasCustomOverride = $existing
                 && ! empty($existing->principal_comment)
-                && $existing->principal_comment !== $previousAutoComment;
+                && ! $this->isAutoPrincipalComment($existing->principal_comment);
 
             $principalComment = $hasCustomOverride
                 ? $existing->principal_comment
