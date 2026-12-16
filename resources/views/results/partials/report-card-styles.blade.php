@@ -15,9 +15,9 @@
     }
     body {
         font-family: 'DejaVu Sans', Helvetica, Arial, sans-serif;
-        font-size: 12px;
+        font-size: 9.5px;
         color: #1e293b;
-        line-height: 1.15;
+        line-height: 1.12;
         background: #ffffff;
     }
 
@@ -51,74 +51,74 @@
         vertical-align: middle;
     }
     .school-logo {
-        max-width: 56px;
-        max-height: 56px;
+        max-width: 42px;
+        max-height: 42px;
     }
     .student-photo {
-        width: 54px;
-        height: 64px;
+        width: 44px;
+        height: 52px;
         object-fit: cover;
-        border: 2px solid {{ $brandColor }};
+        border: 1.5px solid {{ $brandColor }};
         border-radius: 4px;
     }
     .student-photo-placeholder {
-        width: 54px;
-        height: 64px;
+        width: 44px;
+        height: 52px;
         border: 1px dashed #94a3b8;
         border-radius: 4px;
         display: inline-block;
-        line-height: 64px;
-        font-size: 8.5px;
+        line-height: 52px;
+        font-size: 8px;
         color: #94a3b8;
         text-align: center;
         background: #f8fafc;
     }
     .school-name {
-        font-size: 21px;
+        font-size: 16px;
         font-weight: 900;
         color: {{ $brandColor }};
         text-transform: uppercase;
-        letter-spacing: 0.5px;
-        margin-bottom: 1px;
+        letter-spacing: 0.4px;
+        margin-bottom: 0.5px;
     }
     .school-address {
-        font-size: 11px;
+        font-size: 9px;
         color: #475569;
         font-weight: 600;
         margin-bottom: 0.5px;
     }
     .school-contacts {
-        font-size: 10.5px;
+        font-size: 8.5px;
         color: #64748b;
-        margin-bottom: 1px;
+        margin-bottom: 0.5px;
     }
     .school-motto {
-        font-size: 11px;
+        font-size: 9px;
         font-style: italic;
         font-weight: 700;
         color: {{ $brandColor }};
-        margin-bottom: 1.5px;
+        margin-bottom: 1px;
     }
     .report-title-badge {
         display: inline-block;
         background: {{ $brandColor }};
         color: #ffffff;
-        font-size: 12px;
+        font-size: 9.5px;
         font-weight: 800;
         text-transform: uppercase;
-        letter-spacing: 0.8px;
-        padding: 1.5px 12px;
+        letter-spacing: 0.6px;
+        padding: 1px 10px;
         border-radius: 20px;
     }
 
     /* ── Term Ribbon ───────────────────────────────────────────────────── */
     .term-ribbon {
         background: #f1f5f9;
-        border-top: 1.5px solid {{ $brandColor }};
-        border-bottom: 1.5px solid {{ $brandColor }};
+        border-top: 1.2px solid {{ $brandColor }};
+        border-bottom: 1.2px solid {{ $brandColor }};
         text-align: center;
-        padding: 1.5px 0;
-        font-size: 11.5px;
+        padding: 1px 0;
+        font-size: 9.5px;
         font-weight: 800;
         color: {{ $brandColor }};
         letter-spacing: 0.5px;
@@ -133,9 +133,9 @@
         margin-bottom: 3.5px;
     }
     .info-table td {
-        padding: 1.5px 4px;
+        padding: 1px 3.5px;
         border: 1px solid #cbd5e1;
-        font-size: 11.5px;
+        font-size: 9.5px;
         vertical-align: middle;
     }
     .info-table .lbl {
@@ -144,14 +144,14 @@
         background: #f8fafc;
         width: 18%;
         text-transform: uppercase;
-        font-size: 10.5px;
+        font-size: 8.5px;
         letter-spacing: 0.3px;
     }
     .info-table .val {
         font-weight: 700;
         color: #0f172a;
         width: 32%;
-        font-size: 11.5px;
+        font-size: 9.5px;
     }
     .badge-dept {
         display: inline-block;
@@ -160,7 +160,7 @@
         padding: 0.5px 4px;
         border-radius: 3px;
         font-weight: 800;
-        font-size: 11px;
+        font-size: 9px;
     }
     .badge-adm {
         display: inline-block;
@@ -169,12 +169,12 @@
         padding: 0.5px 4px;
         border-radius: 3px;
         font-weight: 800;
-        font-size: 11px;
+        font-size: 9px;
     }
 
     /* ── Section Header ────────────────────────────────────────────────── */
     .section-header {
-        font-size: 11px;
+        font-size: 9px;
         font-weight: 800;
         color: {{ $brandColor }};
         text-transform: uppercase;
@@ -246,23 +246,23 @@
         margin-bottom: 3px;
     }
     .summary-grid-table td {
-        padding: 1.5px 4px;
+        padding: 1px 3.5px;
         border: 1px solid #cbd5e1;
-        font-size: 11px;
+        font-size: 9.5px;
     }
     .summary-grid-table .s-lbl {
         font-weight: 800;
         color: #475569;
         background: #f8fafc;
         width: 25%;
-        font-size: 10.5px;
+        font-size: 8.5px;
         text-transform: uppercase;
     }
     .summary-grid-table .s-val {
         font-weight: 800;
         color: {{ $brandColor }};
         width: 25%;
-        font-size: 12px;
+        font-size: 9.5px;
     }
 
     /* ── Affective & Psychomotor Traits ────────────────────────────────── */
@@ -281,33 +281,33 @@
     .trait-table th {
         background: #e2e8f0;
         color: #334155;
-        font-size: 10px;
+        font-size: 8.5px;
         font-weight: 800;
         text-transform: uppercase;
-        padding: 1px 3px;
+        padding: 0.8px 2.5px;
         border: 1px solid #cbd5e1;
         text-align: left;
     }
     .trait-table th.th-ctr { text-align: center; width: 35%; }
     .trait-table td {
-        padding: 1px 3px;
+        padding: 0.8px 2.5px;
         border: 1px solid #cbd5e1;
-        font-size: 10.5px;
+        font-size: 9px;
     }
-    .trait-table td.td-ctr { text-align: center; font-weight: 800; color: #0f172a; font-size: 10.5px; }
+    .trait-table td.td-ctr { text-align: center; font-weight: 800; color: #0f172a; font-size: 9px; }
     .trait-table tr:nth-child(even) td { background: #f8fafc; }
 
     /* ── Remarks & Resumption ──────────────────────────────────────────── */
     .remark-card {
         border: 1px solid #cbd5e1;
         border-radius: 4px;
-        padding: 2px 5px;
-        margin-bottom: 2px;
+        padding: 1.5px 4px;
+        margin-bottom: 1.5px;
         background: #ffffff;
         page-break-inside: avoid;
     }
     .remark-title {
-        font-size: 10px;
+        font-size: 8.5px;
         font-weight: 800;
         color: {{ $brandColor }};
         text-transform: uppercase;
@@ -315,20 +315,20 @@
         margin-bottom: 0.5px;
     }
     .remark-text {
-        font-size: 11.5px;
+        font-size: 9.5px;
         font-style: italic;
         color: #1e293b;
-        min-height: 8px;
+        min-height: 7px;
     }
 
     /* ── Next Term Resumption Ribbon ───────────────────────────────────── */
     .resumption-banner {
         background: #f8fafc;
-        border: 1.2px dashed {{ $brandColor }};
+        border: 1px dashed {{ $brandColor }};
         border-radius: 4px;
-        padding: 1.5px;
+        padding: 1px;
         text-align: center;
-        font-size: 10.5px;
+        font-size: 9px;
         font-weight: 800;
         color: {{ $brandColor }};
         margin-bottom: 2.5px;
@@ -351,14 +351,14 @@
     .sig-line {
         border-top: 1px solid #64748b;
         padding-top: 1px;
-        font-size: 10px;
+        font-size: 8.5px;
         font-weight: 700;
         color: #475569;
         text-transform: uppercase;
     }
     .sig-img-box {
-        height: 32px;
-        line-height: 32px;
+        height: 24px;
+        line-height: 24px;
         text-align: center;
         margin-bottom: 1.5px;
     }

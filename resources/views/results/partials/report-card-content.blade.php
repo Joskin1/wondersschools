@@ -154,7 +154,7 @@
         $bioItems[] = [
             'label' => 'Student Name',
             'value' => strtoupper($student['name'] ?? '-'),
-            'val_style' => 'font-size:11.5px;',
+            'val_style' => 'font-size:9.5px;',
         ];
     }
 
@@ -228,18 +228,9 @@
     }
 
     if ($is('rc_show_attendance')) {
-        $attText = '';
-        if ($opened !== null && $present !== null) {
-            $attText = "<strong>{$present}</strong> of <strong>{$opened}</strong> Days ({$attRate}%)";
-        } else {
-            $attText = $present !== null ? "{$present} Days Present" : '—';
-        }
-        if ($absent !== null && $absent > 0) {
-            $attText .= " &bull; {$absent} Absent";
-        }
         $bioItems[] = [
             'label' => 'Attendance',
-            'raw_html' => $attText,
+            'value' => $present !== null ? (string) $present : '—',
         ];
     }
 @endphp
@@ -331,7 +322,7 @@
                 <th style="width:6%;">Pos</th>
             @endif
             @if ($showRemark)
-                <th class="th-left" style="width:23%;">Subject Teacher's Remark</th>
+                <th class="th-left" style="width:23%;">Subject Remark</th>
             @endif
         </tr>
     </thead>
