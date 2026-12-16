@@ -215,11 +215,8 @@
         padding-left: 4px;
         font-weight: 700;
         color: #0f172a;
-        font-size: 9.5px;
+        font-size: 8.5px;
         white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        max-width: 165px;
     }
     .results-table tr:nth-child(even) td {
         background: #f8fafc;
