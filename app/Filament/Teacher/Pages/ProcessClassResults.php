@@ -1153,6 +1153,7 @@ class ProcessClassResults extends Page
             }
 
             $missingMidtermRows = \App\Models\MidtermSubjectResult::with(['student.user', 'subject', 'classroom'])
+                ->whereHas('student')
                 ->where('classroom_id', $this->classroom_id)
                 ->where('session_id', $this->session_id)
                 ->where('term_id', $this->term_id)
@@ -1160,6 +1161,7 @@ class ProcessClassResults extends Page
                 ->get();
 
             $missingSubjectResultRows = \App\Models\SubjectResult::with(['student.user', 'subject', 'classroom'])
+                ->whereHas('student')
                 ->where('classroom_id', $this->classroom_id)
                 ->where('session_id', $this->session_id)
                 ->where('term_id', $this->term_id)
