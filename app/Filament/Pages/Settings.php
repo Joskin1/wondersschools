@@ -1461,7 +1461,11 @@ class Settings extends Page
 
     public function saveSectionKeys(array $keys, string $sectionLabel = 'Section'): void
     {
-        $this->form->saveUploadedFiles();
+        foreach ($this->form->getFlatFields(withHidden: true) as $field) {
+            if ($field instanceof \Filament\Forms\Components\FileUpload && in_array($field->getName(), $keys, true)) {
+                $field->saveUploadedFiles();
+            }
+        }
         $data = $this->form->getRawState();
         $singleFileKeys = ['school_logo', 'hero_image', 'about_image'];
 
