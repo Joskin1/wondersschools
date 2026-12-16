@@ -193,28 +193,33 @@
     .results-table th {
         background: {{ $brandColor }};
         color: #ffffff;
-        font-size: 10.5px;
+        font-size: 9px;
         font-weight: 800;
         text-transform: uppercase;
-        letter-spacing: 0.3px;
-        padding: 1.8px 2px;
+        letter-spacing: 0.2px;
+        padding: 1.2px 2px;
         text-align: center;
         border: 1px solid {{ $brandColor }};
         vertical-align: middle;
     }
     .results-table th.th-left { text-align: left; padding-left: 5px; }
     .results-table td {
-        padding: 1px 2px;
+        padding: 0.5px 2px;
         border: 1px solid #cbd5e1;
         text-align: center;
-        font-size: 11.5px;
+        font-size: 10.5px;
+        line-height: 1.15;
     }
     .results-table td.td-left {
         text-align: left;
-        padding-left: 5px;
+        padding-left: 4px;
         font-weight: 700;
         color: #0f172a;
-        font-size: 11.5px;
+        font-size: 9.5px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 165px;
     }
     .results-table tr:nth-child(even) td {
         background: #f8fafc;
@@ -222,17 +227,18 @@
     .score-total {
         font-weight: 800;
         color: #0f172a;
-        font-size: 11.5px;
+        font-size: 10.5px;
     }
-    .grade-a { color: #047857; font-weight: 900; font-size: 11.5px; }
-    .grade-b { color: #1d4ed8; font-weight: 900; font-size: 11.5px; }
-    .grade-c { color: #b45309; font-weight: 900; font-size: 11.5px; }
-    .grade-d, .grade-e { color: #c2410c; font-weight: 900; font-size: 11.5px; }
-    .grade-f { color: #b91c1c; font-weight: 900; font-size: 11.5px; }
+    .grade-a { color: #047857; font-weight: 900; font-size: 10.5px; }
+    .grade-b { color: #1d4ed8; font-weight: 900; font-size: 10.5px; }
+    .grade-c { color: #b45309; font-weight: 900; font-size: 10.5px; }
+    .grade-d, .grade-e { color: #c2410c; font-weight: 900; font-size: 10.5px; }
+    .grade-f { color: #b91c1c; font-weight: 900; font-size: 10.5px; }
     .remark-cell {
         text-align: left !important;
-        padding-left: 5px !important;
-        font-size: 10.5px !important;
+        padding-left: 4px !important;
+        font-size: 9.5px !important;
+        white-space: nowrap;
         color: #475569;
     }
 
