@@ -52,9 +52,8 @@
     }
     .school-logo {
         width: 44px;
-        height: auto;
-        max-width: 44px;
-        max-height: 44px;
+        height: 44px;
+        object-fit: contain;
     }
     .student-photo {
         width: 44px;
