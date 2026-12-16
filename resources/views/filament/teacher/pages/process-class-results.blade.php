@@ -397,18 +397,44 @@
                         </button>
 
                         @if($this->canApprove)
-                            {{-- Batch Class Results PDF (Admin Only) --}}
+                            {{-- Batch Class Results PDF (Admin Only, max 10 per batch) --}}
                             @php
-                                $classPdfUrl = route('admin.results.class-pdf', [
-                                    'session_id'   => $session_id,
-                                    'term_id'      => $term_id,
-                                    'classroom_id' => $classroom_id,
-                                ]);
+                                $totalStudents = count($students);
+                                $batchSize = 10;
                             @endphp
-                            <a href="{{ $classPdfUrl }}" target="_blank" style="display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.5rem 0.875rem; border-radius: 0.625rem; background: #dc2626; color: white; font-size: 0.8rem; font-weight: 800; text-decoration: none; transition: background 0.15s;" onmouseover="this.style.background='#b91c1c'" onmouseout="this.style.background='#dc2626'">
-                                <svg style="width: 16px; height: 16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                                <span>Print Class Results (PDF)</span>
-                            </a>
+                            @if($totalStudents <= $batchSize)
+                                @php
+                                    $classPdfUrl = route('admin.results.class-pdf', [
+                                        'session_id'   => $session_id,
+                                        'term_id'      => $term_id,
+                                        'classroom_id' => $classroom_id,
+                                    ]);
+                                @endphp
+                                <a href="{{ $classPdfUrl }}" target="_blank" style="display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.5rem 0.875rem; border-radius: 0.625rem; background: #dc2626; color: white; font-size: 0.8rem; font-weight: 800; text-decoration: none; transition: background 0.15s;" onmouseover="this.style.background='#b91c1c'" onmouseout="this.style.background='#dc2626'">
+                                    <svg style="width: 16px; height: 16px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                                    <span>Print Class Results (PDF)</span>
+                                </a>
+                            @else
+                                <div style="display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0.375rem;">
+                                    @for($offset = 0; $offset < $totalStudents; $offset += $batchSize)
+                                        @php
+                                            $start = $offset + 1;
+                                            $end = min($offset + $batchSize, $totalStudents);
+                                            $batchUrl = route('admin.results.class-pdf', [
+                                                'session_id'   => $session_id,
+                                                'term_id'      => $term_id,
+                                                'classroom_id' => $classroom_id,
+                                                'offset'       => $offset,
+                                                'limit'        => $batchSize,
+                                            ]);
+                                        @endphp
+                                        <a href="{{ $batchUrl }}" target="_blank" style="display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.45rem 0.7rem; border-radius: 0.5rem; background: #dc2626; color: white; font-size: 0.75rem; font-weight: 800; text-decoration: none; transition: background 0.15s;" onmouseover="this.style.background='#b91c1c'" onmouseout="this.style.background='#dc2626'">
+                                            <svg style="width: 14px; height: 14px;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                                            <span>PDF {{ $start }}–{{ $end }}</span>
+                                        </a>
+                                    @endfor
+                                </div>
+                            @endif
                         @endif
                     </div>
                 </div>

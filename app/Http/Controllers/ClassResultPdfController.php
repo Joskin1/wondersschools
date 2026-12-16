@@ -51,6 +51,8 @@ class ClassResultPdfController extends Controller
             'classroom_id' => 'required|integer',
             'class_arm_id' => 'nullable|integer',
             'department_id'=> 'nullable|integer',
+            'offset'       => 'nullable|integer|min:0',
+            'limit'        => 'nullable|integer|min:1|max:50',
         ]);
 
         ini_set('memory_limit', '512M');
@@ -61,6 +63,8 @@ class ClassResultPdfController extends Controller
         $termId        = (int) $request->term_id;
         $classArmId    = $request->filled('class_arm_id') ? (int) $request->class_arm_id : null;
         $departmentId  = $request->filled('department_id') ? (int) $request->department_id : null;
+        $offset        = $request->filled('offset') ? (int) $request->offset : null;
+        $limit         = $request->filled('limit') ? (int) $request->limit : ($offset !== null ? 10 : null);
 
         $batchData = $this->pdfService->buildTerminalClassData(
             $classroomId,
@@ -74,10 +78,24 @@ class ClassResultPdfController extends Controller
             abort(404, 'No processed student results found for this class in the selected session and term.');
         }
 
+        $batchSuffix = '';
+        if ($offset !== null && $limit !== null) {
+            $batchData['studentsData'] = array_slice($batchData['studentsData'], $offset, $limit);
+            if (empty($batchData['studentsData'])) {
+                abort(404, 'No student results found in this batch range.');
+            }
+            $start = $offset + 1;
+            $end = $offset + count($batchData['studentsData']);
+            $batchSuffix = "_Batch_{$start}-{$end}";
+        }
+
         $pdf = Pdf::loadView('results.class-result-sheets', $batchData)
             ->setPaper('a4', 'portrait');
 
         $className   = str_replace([' ', '/'], '_', trim($batchData['classroom']->name));
+        $sessionName = str_replace([' ', '/'], '_', trim($batchData['session']->name));
+        $termName    = str_replace([' ', '/'], '_', trim($batchData['term']->name));
+        $filename    = "{$className}_Terminal_Results_{$sessionName}_{$termName}{$batchSuffix}.pdf";
         $termName    = str_replace([' ', '/'], '_', trim($batchData['term']->name));
         $sessionName = str_replace([' ', '/'], '_', trim($batchData['session']->name));
         $filename    = "{$className}_{$termName}_{$sessionName}_Class_Results.pdf";
