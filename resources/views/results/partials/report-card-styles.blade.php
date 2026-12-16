@@ -51,8 +51,10 @@
         vertical-align: middle;
     }
     .school-logo {
-        max-width: 42px;
-        max-height: 42px;
+        width: 44px;
+        height: auto;
+        max-width: 44px;
+        max-height: 44px;
     }
     .student-photo {
         width: 44px;
