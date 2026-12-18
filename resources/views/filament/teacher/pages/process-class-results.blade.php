@@ -506,6 +506,16 @@
                                 <span>Descending (▼)</span>
                             @endif
                         </button>
+
+                        @if(count($this->divisionFilterOptions) > 1)
+                            <select wire:model.live="divisionFilter"
+                                    style="padding: 0.45rem 0.75rem; border-radius: 0.5rem; border: 1px solid rgba(148,163,184,0.25); background: #ffffff; font-size: 0.8rem; font-weight: 700; color: #334155; cursor: pointer;"
+                                    class="dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200">
+                                @foreach($this->divisionFilterOptions as $val => $label)
+                                    <option value="{{ $val }}">{{ $label }}</option>
+                                @endforeach
+                            </select>
+                        @endif
                     </div>
 
                     {{-- Students Count Pill --}}
@@ -625,28 +635,20 @@
                                     </td>
                                     {{-- Position --}}
                                     <td style="padding: 0.875rem 0.85rem; text-align: center; font-weight: 800;">
-                                        @if(!empty($st['department_position']))
+                                        @if(!empty($st['position']))
                                             <div style="font-size:0.85rem;font-weight:800;color:#1e293b;" class="dark:text-white">
-                                                <span style="display: inline-flex; align-items: center; padding: 0.15rem 0.45rem; border-radius: 0.25rem; background: #ecfdf5; color: #065f46; font-weight: 900;">
-                                                    {{ $this->formatOrdinal($st['department_position']) }}
+                                                <span style="display: inline-flex; align-items: center; padding: 0.2rem 0.55rem; border-radius: 0.375rem; background: #e0f2fe; color: #0369a1; font-weight: 900; font-size: 0.85rem;">
+                                                    {{ $this->formatOrdinal($st['position']) }}
                                                 </span>
-                                                <span style="font-size:0.7rem;color:#64748b;font-weight:normal;">/{{ $st['department_population'] }}</span>
+                                                @if(!empty($st['class_population']))
+                                                    <span style="font-size:0.7rem;color:#64748b;font-weight:normal; margin-left: 2px;">/{{ $st['class_population'] }}</span>
+                                                @endif
                                             </div>
-                                            <div style="font-size:0.65rem;color:#94a3b8;font-weight:600;">Set: {{ $this->formatOrdinal($st['position']) }}/{{ $st['class_population'] }}</div>
-                                        @elseif(!empty($st['arm_position']))
-                                            <div style="font-size:0.85rem;font-weight:800;color:#1e293b;" class="dark:text-white">
-                                                <span style="display: inline-flex; align-items: center; padding: 0.15rem 0.45rem; border-radius: 0.25rem; background: #fef3c7; color: #92400e; font-weight: 900;">
-                                                    {{ $this->formatOrdinal($st['arm_position']) }}
-                                                </span>
-                                                <span style="font-size:0.7rem;color:#64748b;font-weight:normal;">/{{ $st['arm_population'] }}</span>
-                                            </div>
-                                            <div style="font-size:0.65rem;color:#94a3b8;font-weight:600;">Set: {{ $this->formatOrdinal($st['position']) }}/{{ $st['class_population'] }}</div>
-                                        @elseif(!empty($st['position']))
-                                            <span style="display: inline-flex; align-items: center; padding: 0.2rem 0.55rem; border-radius: 0.375rem; background: #e0f2fe; color: #0369a1; font-weight: 900; font-size: 0.85rem;">
-                                                {{ $this->formatOrdinal($st['position']) }}
-                                            </span>
-                                            @if(!empty($st['class_population']))
-                                                <span style="font-size:0.7rem;color:#64748b;font-weight:normal; margin-left: 2px;">/{{ $st['class_population'] }}</span>
+                                            @if(!empty($st['department_position']))
+                                                <div style="font-size:0.65rem;color:#64748b;font-weight:600;margin-top:2px;">Dept: {{ $this->formatOrdinal($st['department_position']) }}/{{ $st['department_population'] }}</div>
+                                            @endif
+                                            @if(!empty($st['arm_position']))
+                                                <div style="font-size:0.65rem;color:#64748b;font-weight:600;margin-top:2px;">Arm: {{ $this->formatOrdinal($st['arm_position']) }}/{{ $st['arm_population'] }}</div>
                                             @endif
                                         @else
                                             <span style="color: #94a3b8;">—</span>
