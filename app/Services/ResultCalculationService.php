@@ -546,7 +546,7 @@ class ResultCalculationService
     }
 
     /**
-     * Step 5: Competition-rank students by grand_total for overall, department, and arm positions.
+     * Step 5: Competition-rank students by average (percentage) for overall, department, and arm positions.
      */
     private function computeOverallPositions(int $classroomId, int $sessionId, int $termId): void
     {
@@ -565,8 +565,8 @@ class ResultCalculationService
             ->get()
             ->keyBy('student_id');
 
-        // Overall cohort ranking
-        $results = $this->competitionRank($results, 'grand_total', 'overall_position');
+        // Overall cohort ranking (by percentage/average)
+        $results = $this->competitionRank($results, 'average', 'overall_position');
         $classPopulation = $results->count();
 
         foreach ($results as $result) {
@@ -580,7 +580,7 @@ class ResultCalculationService
         $deptGroups = $results->filter(fn ($r) => !empty($r->_temp_department_id))->groupBy('_temp_department_id');
         foreach ($deptGroups as $deptId => $deptResults) {
             $deptPopulation = $deptResults->count();
-            $rankedDept = $this->competitionRank($deptResults, 'grand_total', 'department_position');
+            $rankedDept = $this->competitionRank($deptResults, 'average', 'department_position');
             foreach ($rankedDept as $r) {
                 $r->department_population = $deptPopulation;
             }
@@ -590,7 +590,7 @@ class ResultCalculationService
         $armGroups = $results->filter(fn ($r) => !empty($r->_temp_class_arm_id))->groupBy('_temp_class_arm_id');
         foreach ($armGroups as $armId => $armResults) {
             $armPopulation = $armResults->count();
-            $rankedArm = $this->competitionRank($armResults, 'grand_total', 'arm_position');
+            $rankedArm = $this->competitionRank($armResults, 'average', 'arm_position');
             foreach ($rankedArm as $r) {
                 $r->arm_population = $armPopulation;
             }
