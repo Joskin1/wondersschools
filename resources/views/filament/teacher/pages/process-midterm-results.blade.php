@@ -450,6 +450,16 @@
                                 <span>Descending (▼)</span>
                             @endif
                         </button>
+
+                        @if(count($this->divisionFilterOptions) > 1)
+                            <select wire:model.live="divisionFilter"
+                                    style="height: 38px; padding: 0 0.75rem; border-radius: 0.5rem; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 0.8rem; font-weight: 800; cursor: pointer;"
+                                    class="dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200">
+                                @foreach($this->divisionFilterOptions as $val => $label)
+                                    <option value="{{ $val }}">{{ $label }}</option>
+                                @endforeach
+                            </select>
+                        @endif
                     </div>
 
                     {{-- Students Count Pill --}}

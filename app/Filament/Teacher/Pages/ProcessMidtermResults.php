@@ -62,6 +62,8 @@ class ProcessMidtermResults extends Page
     public string $sortDirection = 'asc'; // 'asc', 'desc'
     public string $search = '';
 
+    public string $divisionFilter = 'all';
+
     /** @var array<int, array{teacher_comment: string, head_teacher_comment: string}> */
     public array $comments = [];
 
@@ -362,6 +364,17 @@ class ProcessMidtermResults extends Page
         }
         unset($st);
 
+        // Apply division filter (Arm / Department)
+        if ($this->divisionFilter !== 'all') {
+            if (str_starts_with($this->divisionFilter, 'arm:')) {
+                $armId = (int) substr($this->divisionFilter, 4);
+                $list = array_values(array_filter($list, fn ($item) => (int) ($item['arm_id'] ?? 0) === $armId));
+            } elseif (str_starts_with($this->divisionFilter, 'dept:')) {
+                $deptId = (int) substr($this->divisionFilter, 5);
+                $list = array_values(array_filter($list, fn ($item) => (int) ($item['department_id'] ?? 0) === $deptId));
+            }
+        }
+
         // Apply search filter
         if (! empty(trim($this->search))) {
             $searchLower = mb_strtolower(trim($this->search));
@@ -436,6 +449,32 @@ class ProcessMidtermResults extends Page
             3 => $num . 'rd',
             default => $num . 'th',
         };
+    }
+
+    public function getDivisionFilterOptionsProperty(): array
+    {
+        $options = ['all' => 'All Class'];
+
+        if (! $this->session_id || ! $this->classroom_id) {
+            return $options;
+        }
+
+        $enrollments = StudentEnrollment::where('classroom_id', $this->classroom_id)
+            ->where('session_id', $this->session_id)
+            ->with(['classArm:id,name', 'department:id,name'])
+            ->get();
+
+        $arms = $enrollments->pluck('classArm')->filter()->unique('id')->sortBy('name');
+        foreach ($arms as $arm) {
+            $options['arm:' . $arm->id] = 'Arm: ' . $arm->name;
+        }
+
+        $depts = $enrollments->pluck('department')->filter()->unique('id')->sortBy('name');
+        foreach ($depts as $dept) {
+            $options['dept:' . $dept->id] = 'Dept: ' . $dept->name;
+        }
+
+        return $options;
     }
 
     public function setSort(string $column): void
